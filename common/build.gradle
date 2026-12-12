@@ -15,6 +15,14 @@ def isRiscv64 = currentArch.contains("riscv64")
 
 def nativeOutputFile
 def nativeOutputDir
+
+// 工程路径若含非 ASCII 字符（如中文目录），MinGW 的 ld 无法写入目标文件，
+// 故此时把 cargo 的构建目录改到纯 ASCII 的临时位置。
+def projectPathIsAscii = rootProject.projectDir.absolutePath.chars().allMatch { it < 128 }
+def cargoTargetDir = projectPathIsAscii
+        ? rootProject.file("rust_engine/target")
+        : new File(System.getProperty("java.io.tmpdir"), "mmd-engine-target")
+
 def cargoExecutable = {
     def cargoEnv = System.getenv("CARGO")
     if (cargoEnv != null && !cargoEnv.isBlank()) {
@@ -39,10 +47,10 @@ def cargoExecutable = {
 
 if (isWindows) {
     nativeOutputDir = isArm64 ? "windows-arm64" : "windows-x64"
-    nativeOutputFile = rootProject.file("rust_engine/target/release/mmd_engine.dll")
+    nativeOutputFile = new File(cargoTargetDir, "release/mmd_engine.dll")
 } else if (isMacOS) {
     nativeOutputDir = isArm64 ? "macos-arm64" : "macos-x64"
-    nativeOutputFile = rootProject.file("rust_engine/target/release/libmmd_engine.dylib")
+    nativeOutputFile = new File(cargoTargetDir, "release/libmmd_engine.dylib")
 } else if (isLinux) {
     if (isArm64) {
         nativeOutputDir = "linux-arm64"
@@ -53,7 +61,7 @@ if (isWindows) {
     } else {
         nativeOutputDir = "linux-x64"
     }
-    nativeOutputFile = rootProject.file("rust_engine/target/release/libmmd_engine.so")
+    nativeOutputFile = new File(cargoTargetDir, "release/libmmd_engine.so")
 } else {
     nativeOutputDir = null
     nativeOutputFile = null
@@ -63,6 +71,7 @@ tasks.register("buildRustNative", Exec) {
     group = "build"
     description = "Build the Rust native library used by MMDSkin."
     workingDir rootProject.projectDir
+    environment "CARGO_TARGET_DIR", cargoTargetDir.absolutePath
     commandLine cargoExecutable(), "build", "--release", "--manifest-path", "rust_engine/Cargo.toml"
 }
 

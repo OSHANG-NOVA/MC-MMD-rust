@@ -56,6 +56,11 @@ public final class DefaultModelRuntimeAccessPort implements ModelRuntimeAccessPo
     }
 
     @Override
+    public long loadUnityPackageModel(String modelFilePath, String modelDir, long layerCount) {
+        return nativeModelLoadPort.loadUnityPackageModel(modelFilePath, modelDir, layerCount);
+    }
+
+    @Override
     public int getMaterialCount(long modelHandle) {
         return nativeModelPort.getMaterialCount(modelHandle);
     }

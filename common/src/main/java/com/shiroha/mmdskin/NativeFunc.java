@@ -34,6 +34,8 @@ public class NativeFunc {
 
     public native long LoadModelVRM(String filename, String dir, long layerCount);
 
+    public native long LoadModelUnityPackage(String filename, String dir, long layerCount);
+
     public native boolean IsVrmModel(long model);
 
     public native void DeleteModel(long model);

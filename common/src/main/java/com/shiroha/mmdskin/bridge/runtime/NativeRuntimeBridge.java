@@ -123,6 +123,11 @@ public final class NativeRuntimeBridge implements
     }
 
     @Override
+    public long loadUnityPackageModel(String modelFilePath, String modelDir, long layerCount) {
+        return nativeFunc().LoadModelUnityPackage(modelFilePath, modelDir, layerCount);
+    }
+
+    @Override
     public void populateHandMatrix(long modelHandle, long handMatrixHandle, boolean mainHand) {
         if (mainHand) {
             nativeFunc().GetRightHandMat(modelHandle, handMatrixHandle);

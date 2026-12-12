@@ -82,6 +82,28 @@ impl FbxProperty {
             _ => None,
         }
     }
+
+    /// 统一取出浮点数组（兼容 f32 / f64 / 整型存储）
+    pub fn as_number_array(&self) -> Option<Vec<f64>> {
+        match self {
+            FbxProperty::F64Array(v) => Some(v.clone()),
+            FbxProperty::F32Array(v) => Some(v.iter().map(|&x| x as f64).collect()),
+            FbxProperty::I32Array(v) => Some(v.iter().map(|&x| x as f64).collect()),
+            FbxProperty::I64Array(v) => Some(v.iter().map(|&x| x as f64).collect()),
+            _ => None,
+        }
+    }
+
+    /// 统一取出整数数组（兼容 i32 / i64 / 浮点存储）
+    pub fn as_int_array(&self) -> Option<Vec<i64>> {
+        match self {
+            FbxProperty::I32Array(v) => Some(v.iter().map(|&x| x as i64).collect()),
+            FbxProperty::I64Array(v) => Some(v.clone()),
+            FbxProperty::F64Array(v) => Some(v.iter().map(|&x| x as i64).collect()),
+            FbxProperty::F32Array(v) => Some(v.iter().map(|&x| x as i64).collect()),
+            _ => None,
+        }
+    }
 }
 
 impl FbxNode {

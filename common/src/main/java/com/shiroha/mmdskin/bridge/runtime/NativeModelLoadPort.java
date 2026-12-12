@@ -9,5 +9,7 @@ public interface NativeModelLoadPort {
 
     long loadVrmModel(String modelFilePath, String modelDir, long layerCount);
 
+    long loadUnityPackageModel(String modelFilePath, String modelDir, long layerCount);
+
     String getMaterialTexturePath(long modelHandle, int materialIndex);
 }

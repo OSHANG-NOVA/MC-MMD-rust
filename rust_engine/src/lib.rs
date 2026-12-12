@@ -51,6 +51,9 @@ pub enum MmdError {
 
     #[error("FBX parse error: {0}")]
     FbxParse(String),
+
+    #[error("UnityPackage error: {0}")]
+    UnityPackage(String),
 }
 
 pub type Result<T> = std::result::Result<T, MmdError>;

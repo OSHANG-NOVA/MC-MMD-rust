@@ -223,6 +223,9 @@ public final class ModelLoadCoordinator {
         if (modelInfo.isVRM()) {
             return runtimeAccessPort.loadVrmModel(modelInfo.getModelFilePath(), modelInfo.getFolderPath(), 3);
         }
+        if (modelInfo.isUnityPackage()) {
+            return runtimeAccessPort.loadUnityPackageModel(modelInfo.getModelFilePath(), modelInfo.getFolderPath(), 3);
+        }
         if (modelInfo.isPMD()) {
             return runtimeAccessPort.loadPmdModel(modelInfo.getModelFilePath(), modelInfo.getFolderPath(), 3);
         }

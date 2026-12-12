@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use crate::animation::fbx_loader;
 use crate::animation::{VmdAnimation, VmdFile};
-use crate::model::{load_pmx, load_vrm};
+use crate::model::{load_pmx, load_unitypackage, load_vrm};
 use crate::texture::load_texture;
 
 use super::{
@@ -3581,6 +3581,29 @@ pub extern "system" fn Java_com_shiroha_mmdskin_NativeFunc_LoadModelVRM(
         Ok(model) => register_model(model),
         Err(e) => {
             log::error!("Failed to load VRM: {}", e);
+            0
+        }
+    }
+}
+
+/// 加载 unitypackage 模型
+#[no_mangle]
+pub extern "system" fn Java_com_shiroha_mmdskin_NativeFunc_LoadModelUnityPackage(
+    mut env: JNIEnv,
+    _class: JClass,
+    filename: JString,
+    _dir: JString,
+    _layer_count: jlong,
+) -> jlong {
+    let filename_str: String = match env.get_string(&filename) {
+        Ok(s) => s.into(),
+        Err(_) => return 0,
+    };
+
+    match load_unitypackage(&filename_str) {
+        Ok(model) => register_model(model),
+        Err(e) => {
+            log::error!("Failed to load unitypackage: {}", e);
             0
         }
     }

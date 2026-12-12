@@ -13,10 +13,18 @@ mod vrm_mesh;
 mod vrm_morph;
 mod vrm_skeleton;
 
+mod unitypackage;
+
 pub use loader::load_pmx;
 pub use material::MmdMaterial;
 pub use runtime::{MmdModel, ModelVrDebugSnapshot};
 pub use submesh::SubMesh;
+pub use unitypackage::load_unitypackage;
+
+#[doc(hidden)]
+pub mod unitypackage_probe_api {
+    pub use super::unitypackage::probe::describe;
+}
 pub use vrm_extensions::{
     ColliderShape, ConstraintAxis, ExpressionOverride, FirstPersonConfig,
     FirstPersonMeshAnnotation, FirstPersonType, LookAtConfig, LookAtRangeMap, LookAtType,

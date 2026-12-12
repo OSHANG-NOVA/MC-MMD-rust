@@ -99,7 +99,19 @@ public final class SceneModelCatalog {
             return buildModelInfo(dir, selectedFile, false, true);
         }
 
+        FileFilter unityPackageFilter = file -> file.isFile() && file.getName().toLowerCase().endsWith(".unitypackage");
+        File[] packageFiles = dir.listFiles(unityPackageFilter);
+        if (packageFiles != null && packageFiles.length > 0) {
+            File selectedFile = pickPreferredModelFile(packageFiles);
+            return new ModelCatalogEntry(folderNameOf(dir), dir.getAbsolutePath(),
+                    selectedFile.getAbsolutePath(), selectedFile.getName(), false, false, true, selectedFile.length());
+        }
+
         return null;
+    }
+
+    private String folderNameOf(File dir) {
+        return dir.getName();
     }
 
     private ModelCatalogEntry buildModelInfo(File folder, File modelFile, boolean isPmd, boolean isVrm) {
@@ -114,7 +126,8 @@ public final class SceneModelCatalog {
 
         for (File file : files) {
             String name = file.getName().toLowerCase();
-            if (name.equals("model.pmx") || name.equals("model.pmd")) {
+            if (name.equals("model.pmx") || name.equals("model.pmd")
+                    || name.equals("model.vrm") || name.equals("model.unitypackage")) {
                 return file;
             }
         }

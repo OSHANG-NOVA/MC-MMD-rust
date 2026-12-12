@@ -15,6 +15,8 @@ public interface ModelRuntimeAccessPort {
 
     long loadVrmModel(String modelFilePath, String modelDir, long layerCount);
 
+    long loadUnityPackageModel(String modelFilePath, String modelDir, long layerCount);
+
     int getMaterialCount(long modelHandle);
 
     String getMaterialTexturePath(long modelHandle, int materialIndex);

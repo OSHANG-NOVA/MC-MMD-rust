@@ -23,15 +23,22 @@ public class ModelCatalogEntry {
     private final String modelFileName;
     private final boolean isPMD;
     private final boolean isVRM;
+    private final boolean isUnityPackage;
     private final long fileSize;
 
     public ModelCatalogEntry(String folderName, String folderPath, String modelFilePath, String modelFileName, boolean isPMD, boolean isVRM, long fileSize) {
+        this(folderName, folderPath, modelFilePath, modelFileName, isPMD, isVRM, false, fileSize);
+    }
+
+    public ModelCatalogEntry(String folderName, String folderPath, String modelFilePath, String modelFileName,
+                             boolean isPMD, boolean isVRM, boolean isUnityPackage, long fileSize) {
         this.folderName = folderName;
         this.folderPath = folderPath;
         this.modelFilePath = modelFilePath;
         this.modelFileName = modelFileName;
         this.isPMD = isPMD;
         this.isVRM = isVRM;
+        this.isUnityPackage = isUnityPackage;
         this.fileSize = fileSize;
     }
 
@@ -42,6 +49,7 @@ public class ModelCatalogEntry {
     public String getModelFileName() { return modelFileName; }
     public boolean isPMD() { return isPMD; }
     public boolean isVRM() { return isVRM; }
+    public boolean isUnityPackage() { return isUnityPackage; }
     public long getFileSize() { return fileSize; }
     public String getCatalogKey() { return folderName; }
 
@@ -56,6 +64,7 @@ public class ModelCatalogEntry {
     }
 
     public String getFormatDescription() {
+        if (isUnityPackage) return "UnityPackage";
         if (isVRM) return "VRM";
         return isPMD ? "PMD" : "PMX";
     }
@@ -101,26 +110,34 @@ public class ModelCatalogEntry {
         FileFilter pmxFilter = file -> file.isFile() && file.getName().toLowerCase().endsWith(".pmx");
         FileFilter pmdFilter = file -> file.isFile() && file.getName().toLowerCase().endsWith(".pmd");
         FileFilter vrmFilter = file -> file.isFile() && file.getName().toLowerCase().endsWith(".vrm");
+        FileFilter unityPackageFilter = file -> file.isFile() && file.getName().toLowerCase().endsWith(".unitypackage");
 
         File[] pmxFiles = modelDir.listFiles(pmxFilter);
         if (pmxFiles != null && pmxFiles.length > 0) {
             File selected = findPreferredModel(pmxFiles);
             return new ModelCatalogEntry(modelDir.getName(), modelDir.getAbsolutePath(),
-                    selected.getAbsolutePath(), selected.getName(), false, false, selected.length());
+                    selected.getAbsolutePath(), selected.getName(), false, false, false, selected.length());
         }
 
         File[] pmdFiles = modelDir.listFiles(pmdFilter);
         if (pmdFiles != null && pmdFiles.length > 0) {
             File selected = findPreferredModel(pmdFiles);
             return new ModelCatalogEntry(modelDir.getName(), modelDir.getAbsolutePath(),
-                    selected.getAbsolutePath(), selected.getName(), true, false, selected.length());
+                    selected.getAbsolutePath(), selected.getName(), true, false, false, selected.length());
         }
 
         File[] vrmFiles = modelDir.listFiles(vrmFilter);
         if (vrmFiles != null && vrmFiles.length > 0) {
             File selected = findPreferredModel(vrmFiles);
             return new ModelCatalogEntry(modelDir.getName(), modelDir.getAbsolutePath(),
-                    selected.getAbsolutePath(), selected.getName(), false, true, selected.length());
+                    selected.getAbsolutePath(), selected.getName(), false, true, false, selected.length());
+        }
+
+        File[] packageFiles = modelDir.listFiles(unityPackageFilter);
+        if (packageFiles != null && packageFiles.length > 0) {
+            File selected = findPreferredModel(packageFiles);
+            return new ModelCatalogEntry(modelDir.getName(), modelDir.getAbsolutePath(),
+                    selected.getAbsolutePath(), selected.getName(), false, false, true, selected.length());
         }
 
         return null;
@@ -132,7 +149,8 @@ public class ModelCatalogEntry {
         }
         for (File file : files) {
             String name = file.getName().toLowerCase();
-            if (name.equals("model.pmx") || name.equals("model.pmd")) {
+            if (name.equals("model.pmx") || name.equals("model.pmd")
+                    || name.equals("model.vrm") || name.equals("model.unitypackage")) {
                 return file;
             }
         }
